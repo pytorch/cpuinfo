@@ -3282,6 +3282,38 @@ struct cpuinfo_arm_chipset cpuinfo_arm_android_decode_chipset_from_ro_board_plat
 	}
 #endif
 
+	/* Check Google Tensor signatures (zuma, zumapro, gs201, gs101) */
+	if (platform_length >= 4 && strncmp(platform, "zuma", 4) == 0) {
+		cpuinfo_log_debug(
+			"matched Google Tensor signature in ro.board.platform string \"%.*s\"",
+			(int)platform_length,
+			platform);
+		if (platform_length >= 7 && strncmp(platform, "zumapro", 7) == 0) {
+			return (struct cpuinfo_arm_chipset){
+				.vendor = cpuinfo_arm_chipset_vendor_google,
+				.series = cpuinfo_arm_chipset_series_google_tensor,
+				.suffix = "G4",
+			};
+		} else {
+			return (struct cpuinfo_arm_chipset){
+				.vendor = cpuinfo_arm_chipset_vendor_google,
+				.series = cpuinfo_arm_chipset_series_google_tensor,
+				.suffix = "G3",
+			};
+		}
+	} else if (platform_length == 5 && strncmp(platform, "gs201", 5) == 0) {
+		return (struct cpuinfo_arm_chipset){
+			.vendor = cpuinfo_arm_chipset_vendor_google,
+			.series = cpuinfo_arm_chipset_series_google_tensor,
+			.suffix = "G2",
+		};
+	} else if (platform_length == 5 && strncmp(platform, "gs101", 5) == 0) {
+		return (struct cpuinfo_arm_chipset){
+			.vendor = cpuinfo_arm_chipset_vendor_google,
+			.series = cpuinfo_arm_chipset_series_google_tensor,
+		};
+	}
+
 	/*
 	 * Compare to tabulated ro.board.platform values for Amlogic
 	 * chipsets/devices which can't be otherwise detected. The tabulated
