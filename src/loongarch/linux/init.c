@@ -385,31 +385,30 @@ void cpuinfo_loongarch_linux_init(void) {
 		}
 	}
 
-	l1i = calloc(valid_processors, sizeof(struct cpuinfo_cache));
+	l1i = calloc(core_count, sizeof(struct cpuinfo_cache));
 	if (l1i == NULL) {
 		cpuinfo_log_error(
 			"failed to allocate %zu bytes for descriptions of %" PRIu32 " L1I caches",
-			valid_processors * sizeof(struct cpuinfo_cache),
-			valid_processors);
+			core_count * sizeof(struct cpuinfo_cache),
+			core_count);
 		goto cleanup;
 	}
 
-	l1d = calloc(valid_processors, sizeof(struct cpuinfo_cache));
+	l1d = calloc(core_count, sizeof(struct cpuinfo_cache));
 	if (l1d == NULL) {
 		cpuinfo_log_error(
 			"failed to allocate %zu bytes for descriptions of %" PRIu32 " L1D caches",
-			valid_processors * sizeof(struct cpuinfo_cache),
-			valid_processors);
+			core_count * sizeof(struct cpuinfo_cache),
+			core_count);
 		goto cleanup;
 	}
 
-	// Victim Cache is private. TODO dynamic detect
-	l2 = calloc(valid_processors, sizeof(struct cpuinfo_cache));
+	l2 = calloc(core_count, sizeof(struct cpuinfo_cache));
 	if (l2 == NULL) {
 		cpuinfo_log_error(
 			"failed to allocate %zu bytes for descriptions of %" PRIu32 " L2 caches",
-			valid_processors * sizeof(struct cpuinfo_cache),
-			valid_processors);
+			core_count * sizeof(struct cpuinfo_cache),
+			core_count);
 		goto cleanup;
 	}
 
@@ -462,23 +461,23 @@ void cpuinfo_loongarch_linux_init(void) {
 			.cluster = &clusters[cluster_index],
 			.package = &packages[package_index],
 			.linux_id = (int)cur->system_processor_id,
-			.cache.l1i = &l1i[processor_index],
-			.cache.l1d = &l1d[processor_index],
-			.cache.l2 = &l2[processor_index],
+			.cache.l1i = &l1i[core_index],
+			.cache.l1d = &l1d[core_index],
+			.cache.l2 = &l2[core_index],
 			.cache.l3 = &l3[package_index],
 		};
 
-		memcpy(&l1i[processor_index], &cur->l1i, sizeof(struct cpuinfo_cache));
-		memcpy(&l1d[processor_index], &cur->l1d, sizeof(struct cpuinfo_cache));
-		memcpy(&l2[processor_index], &cur->l2, sizeof(struct cpuinfo_cache));
-		l1i[processor_index].processor_start = processor_index;
-		l1i[processor_index].processor_count = 1;
-		l1d[processor_index].processor_start = processor_index;
-		l1d[processor_index].processor_count = 1;
-		l2[processor_index].processor_start = processor_index;
-		l2[processor_index].processor_count = 1;
-
 		if (cur->smt_id == 0) {
+			/* Core leader */
+			memcpy(&l1i[core_index], &cur->l1i, sizeof(struct cpuinfo_cache));
+			memcpy(&l1d[core_index], &cur->l1d, sizeof(struct cpuinfo_cache));
+			memcpy(&l2[core_index], &cur->l2, sizeof(struct cpuinfo_cache));
+			l1i[core_index].processor_start = processor_index;
+			l1i[core_index].processor_count = 1;
+			l1d[core_index].processor_start = processor_index;
+			l1d[core_index].processor_count = 1;
+			l2[core_index].processor_start = processor_index;
+			l2[core_index].processor_count = 1;
 			cores[core_index] = (struct cpuinfo_core){
 				.processor_start = processor_index,
 				.processor_count = 1,
@@ -491,7 +490,11 @@ void cpuinfo_loongarch_linux_init(void) {
 			};
 			last_core_id = cur->core_id;
 		} else {
+			/* SMT sibling */
 			cores[core_index].processor_count += 1;
+			l1i[core_index].processor_count += 1;
+			l1d[core_index].processor_count += 1;
+			l2[core_index].processor_count += 1;
 		}
 
 		if (cur->package_leader_id == cur->system_processor_id) {
@@ -549,9 +552,10 @@ void cpuinfo_loongarch_linux_init(void) {
 	cpuinfo_clusters_count = cluster_count;
 	cpuinfo_packages_count = package_count;
 	cpuinfo_uarchs_count = uarchs_count;
-	cpuinfo_cache_count[cpuinfo_cache_level_1i] = valid_processors;
-	cpuinfo_cache_count[cpuinfo_cache_level_1d] = valid_processors;
-	cpuinfo_cache_count[cpuinfo_cache_level_2] = valid_processors;
+	/* L1/L2 caches are private to a physical core, while L3 is shared within a package */
+	cpuinfo_cache_count[cpuinfo_cache_level_1i] = core_count;
+	cpuinfo_cache_count[cpuinfo_cache_level_1d] = core_count;
+	cpuinfo_cache_count[cpuinfo_cache_level_2] = core_count;
 	cpuinfo_cache_count[cpuinfo_cache_level_3] = package_count;
 	cpuinfo_max_cache_size = cpuinfo_compute_max_cache_size(&processors[0]);
 
