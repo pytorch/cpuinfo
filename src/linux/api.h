@@ -47,6 +47,7 @@ CPUINFO_INTERNAL uint32_t cpuinfo_linux_get_max_present_processor(uint32_t max_p
 CPUINFO_INTERNAL uint32_t cpuinfo_linux_get_processor_cur_frequency(uint32_t processor);
 CPUINFO_INTERNAL uint32_t cpuinfo_linux_get_processor_min_frequency(uint32_t processor);
 CPUINFO_INTERNAL uint32_t cpuinfo_linux_get_processor_max_frequency(uint32_t processor);
+CPUINFO_INTERNAL uint32_t cpuinfo_linux_count_sme_compute_units(const char* cpu_path);
 CPUINFO_INTERNAL bool cpuinfo_linux_get_processor_package_id(
 	uint32_t processor,
 	uint32_t package_id[restrict static 1]);

@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -191,6 +192,7 @@ int main(int argc, char** argv) {
 	printf("ARM SVE Capabilities:\n");
 	printf("\tSVE max length: %d\n", cpuinfo_get_max_arm_sve_length());
 	printf("\tSME max length: %d\n", cpuinfo_get_max_arm_sme_length());
+	printf("\tSME compute units: %" PRIu32 "\n", cpuinfo_get_arm_sme_compute_units_count());
 
 	printf("Cryptography extensions:\n");
 	printf("\tAES: %s\n", cpuinfo_has_arm_aes() ? "yes" : "no");

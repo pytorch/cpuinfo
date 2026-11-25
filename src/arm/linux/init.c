@@ -418,6 +418,10 @@ void cpuinfo_arm_linux_init(void) {
 	cpuinfo_arm_linux_hwcap_from_getauxval(&isa_features, &isa_features2);
 	cpuinfo_arm64_linux_decode_isa_from_proc_cpuinfo(
 		isa_features, isa_features2, last_midr, &chipset, &cpuinfo_isa);
+	if (cpuinfo_isa.sme) {
+		cpuinfo_sme_compute_units_count = cpuinfo_linux_count_sme_compute_units("/sys/devices/system/cpu");
+		cpuinfo_log_debug("detected %" PRIu32 " SME compute units", cpuinfo_sme_compute_units_count);
+	}
 #endif
 
 	/* Detect min/max frequency and package ID */
