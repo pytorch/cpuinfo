@@ -38,6 +38,7 @@ uint32_t cpuinfo_clusters_count = 0;
 uint32_t cpuinfo_packages_count = 0;
 uint32_t cpuinfo_cache_count[cpuinfo_cache_level_max] = {0};
 uint32_t cpuinfo_max_cache_size = 0;
+uint32_t cpuinfo_sme_compute_units_count = 0;
 
 struct cpuinfo_uarch_info* cpuinfo_uarchs = NULL;
 uint32_t cpuinfo_uarchs_count = 0;
@@ -151,6 +152,13 @@ uint32_t cpuinfo_get_processors_count(void) {
 		cpuinfo_log_fatal("cpuinfo_get_%s called before cpuinfo is initialized", "processors_count");
 	}
 	return cpuinfo_processors_count;
+}
+
+uint32_t CPUINFO_ABI cpuinfo_get_arm_sme_compute_units_count(void) {
+	if CPUINFO_UNLIKELY (!cpuinfo_is_initialized) {
+		cpuinfo_log_fatal("cpuinfo_get_%s called before cpuinfo is initialized", "arm_sme_compute_units_count");
+	}
+	return cpuinfo_sme_compute_units_count;
 }
 
 uint32_t cpuinfo_get_cores_count(void) {

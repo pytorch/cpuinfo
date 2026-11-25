@@ -238,7 +238,8 @@ IF(CPUINFO_SUPPORTED_PLATFORM)
       src/linux/smallfile.c
       src/linux/multiline.c
       src/linux/cpulist.c
-      src/linux/processors.c)
+      src/linux/processors.c
+      src/linux/sme.c)
   ELSEIF(IS_APPLE_OS)
     LIST(APPEND CPUINFO_SRCS src/mach/topology.c)
   ELSEIF(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
@@ -833,6 +834,14 @@ IF(CPUINFO_SUPPORTED_PLATFORM AND CPUINFO_BUILD_UNIT_TESTS)
     CPUINFO_TARGET_RUNTIME_LIBRARY(get-current-test)
     TARGET_LINK_LIBRARIES(get-current-test PRIVATE cpuinfo gtest gtest_main)
     ADD_TEST(NAME get-current-test COMMAND get-current-test)
+  ENDIF()
+
+  IF(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    ADD_EXECUTABLE(sme-compute-units-test test/linux-sme-compute-units.cc)
+    CPUINFO_TARGET_ENABLE_CXX11(sme-compute-units-test)
+    CPUINFO_TARGET_RUNTIME_LIBRARY(sme-compute-units-test)
+    TARGET_LINK_LIBRARIES(sme-compute-units-test PRIVATE cpuinfo_internals gtest gtest_main)
+    ADD_TEST(NAME sme-compute-units-test COMMAND sme-compute-units-test)
   ENDIF()
 
   IF(CPUINFO_TARGET_PROCESSOR MATCHES "^(i[3-6]86|AMD64|x86(_64)?)$")
