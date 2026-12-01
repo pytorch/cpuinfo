@@ -9,7 +9,8 @@ LOCAL_SRC_FILES := \
 	src/linux/processors.c \
 	src/linux/smallfile.c \
 	src/linux/multiline.c \
-	src/linux/cpulist.c
+	src/linux/cpulist.c \
+	src/linux/sme.c
 ifeq ($(TARGET_ARCH_ABI),$(filter $(TARGET_ARCH_ABI),armeabi-v7a arm64-v8a))
 LOCAL_SRC_FILES += \
 	src/arm/uarch.c \
