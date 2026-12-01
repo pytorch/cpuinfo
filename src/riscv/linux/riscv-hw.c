@@ -264,6 +264,19 @@ void cpuinfo_riscv_linux_decode_vendor_uarch_from_hwprobe(
 		if (ima_ext_0 & RISCV_HWPROBE_EXT_ZIHINTNTL) {
 			isa->zihintntl = true;
 		}
+		/*
+		 * Older Linux 6.6 kernels omit Zfh/Zvfh from hwprobe on SiFive
+		 * X280/X390 when DeviceTree lists zfh/zvfh without
+		 * zfhmin/zvfhmin. Gate on kernel-enabled FPU/vector support.
+		 */
+		if (*uarch == cpuinfo_uarch_sifive_x280 || *uarch == cpuinfo_uarch_sifive_x390) {
+			if (ima_ext_0 & RISCV_HWPROBE_IMA_FD) {
+				isa->zfh = true;
+			}
+			if (ima_ext_0 & RISCV_HWPROBE_IMA_V) {
+				isa->zvfh = true;
+			}
+		}
 	}
 
 cleanup:

@@ -4,12 +4,15 @@
 #include <riscv/api.h>
 
 /*
- * SiFive 7-series marchid values.
+ * SiFive 7-series and Intelligence X-series marchid values.
  * The high bit (63) indicates a commercial implementation per RISC-V spec.
  * Some revisions of the U74/FU740 report marchid=0x1 instead.
  */
 #define SIFIVE_MARCHID_7_SERIES UINT64_C(0x8000000000000007)
 #define SIFIVE_MARCHID_7_SERIES_ALT UINT64_C(0x1)
+#define SIFIVE_MARCHID_X280 UINT64_C(0x8000000000000907)
+#define SIFIVE_MARCHID_X280_ALT UINT64_C(0x8000000000fffb07)
+#define SIFIVE_MARCHID_X390 UINT64_C(0x8000000000001007)
 
 /*
  * T-Head C908 marchid. Earlier T-Head c9xx cores (C906, C910, C920)
@@ -35,6 +38,13 @@ void cpuinfo_riscv_decode_vendor_uarch(
 				case SIFIVE_MARCHID_7_SERIES:
 				case SIFIVE_MARCHID_7_SERIES_ALT:
 					*uarch = cpuinfo_uarch_sifive_7_series;
+					break;
+				case SIFIVE_MARCHID_X280:
+				case SIFIVE_MARCHID_X280_ALT:
+					*uarch = cpuinfo_uarch_sifive_x280;
+					break;
+				case SIFIVE_MARCHID_X390:
+					*uarch = cpuinfo_uarch_sifive_x390;
 					break;
 				default:
 					*uarch = cpuinfo_uarch_unknown;
