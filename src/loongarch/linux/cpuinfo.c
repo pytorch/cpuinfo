@@ -73,7 +73,7 @@ static uint32_t parse_processor_number(const char* processor_start, const char* 
 }
 
 /*
- *	Full list of Loongarch features reported in /proc/cpuinfo:
+ * Only the important features are tracked, such as lsx and lasx.
  */
 static void parse_features(
 	const char* features_start,
@@ -96,11 +96,7 @@ static void parse_features(
 
 		switch (feature_length) {
 			case 3:
-				if (memcmp(feature_start, "lam", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_LAM;
-#endif
-				} else if (memcmp(feature_start, "ual", feature_length) == 0) {
+				if (memcmp(feature_start, "ual", feature_length) == 0) {
 #if CPUINFO_ARCH_LOONGARCH64
 					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_UAL;
 #endif
@@ -108,20 +104,6 @@ static void parse_features(
 #if CPUINFO_ARCH_LOONGARCH64
 					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_LSX;
 #endif
-				} else if (memcmp(feature_start, "fpu", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_FPU;
-#endif
-				} else if (memcmp(feature_start, "lvz", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_LVZ;
-#endif
-				} else if (memcmp(feature_start, "ptw", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_PTW;
-#endif
-				} else {
-					goto unexpected;
 				}
 				break;
 			case 4:
@@ -129,68 +111,7 @@ static void parse_features(
 #if CPUINFO_ARCH_LOONGARCH64
 					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_LASX;
 #endif
-				} else if (memcmp(feature_start, "lspw", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_LSPW;
-#endif
-				} else {
-					goto unexpected;
 				}
-				break;
-			case 5:
-				if (memcmp(feature_start, "crc32", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_CRC32;
-#endif
-				} else {
-					goto unexpected;
-				}
-				break;
-			case 6:
-				if (memcmp(feature_start, "crypto", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_CRYPTO;
-#endif
-				} else if (memcmp(feature_start, "cpucfg", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_CPUCFG;
-#endif
-				} else {
-					goto unexpected;
-				}
-				break;
-			case 7:
-				if (memcmp(feature_start, "complex", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_COMPLEX;
-#endif
-				} else if (memcmp(feature_start, "lbt_x86", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_LBT_X86;
-#endif
-				} else if (memcmp(feature_start, "lbt_arm", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_LBT_ARM;
-#endif
-				} else {
-					goto unexpected;
-				}
-				break;
-			case 8:
-				if (memcmp(feature_start, "lbt_mips", feature_length) == 0) {
-#if CPUINFO_ARCH_LOONGARCH64
-					processor->features |= CPUINFO_LOONGARCH_LINUX_FEATURE_LBT_MIPS;
-#endif
-				} else {
-					goto unexpected;
-				}
-				break;
-			default:
-			unexpected:
-				cpuinfo_log_warning(
-					"unexpected /proc/cpuinfo feature \"%.*s\" is ignored",
-					(int)feature_length,
-					feature_start);
 				break;
 		}
 		feature_start = feature_end;
