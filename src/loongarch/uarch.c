@@ -18,16 +18,16 @@ static void cpuinfo_loongarch_decode_vendor(uint32_t companyID, enum cpuinfo_ven
 static void cpuinfo_loongarch_decode_uarch(uint32_t seriesID, enum cpuinfo_uarch uarch[restrict static 1]) {
 	switch (seriesID) {
 		case prid_series_la264:
-			*uarch = cpuinfo_uarch_LA264;
+			*uarch = cpuinfo_uarch_la264;
 			break;
 		case prid_series_la364:
-			*uarch = cpuinfo_uarch_LA364;
+			*uarch = cpuinfo_uarch_la364;
 			break;
 		case prid_series_la464:
-			*uarch = cpuinfo_uarch_LA464;
+			*uarch = cpuinfo_uarch_la464;
 			break;
 		case prid_series_la664:
-			*uarch = cpuinfo_uarch_LA664;
+			*uarch = cpuinfo_uarch_la664;
 			break;
 		default:
 			*uarch = cpuinfo_uarch_unknown;

@@ -237,6 +237,8 @@ enum cpuinfo_vendor {
 	cpuinfo_vendor_thead = 18,
 	/** SpacemiT. Vendor of RISC-V processor microarchitectures. */
 	cpuinfo_vendor_spacemit = 19,
+	/** Loongson. Vendor of LoongArch processor microarchitectures. */
+	cpuinfo_vendor_loongson = 20,
 
 	/* Active vendors of embedded CPUs */
 
@@ -317,10 +319,6 @@ enum cpuinfo_vendor {
 	 * in 1997.
 	 */
 	cpuinfo_vendor_dec = 57,
-	/**
-	 * Loongson. Vendor of LOONGARCH processor microarchitecture.
-	 */
-	cpuinfo_vendor_loongson = 58,
 };
 
 /**
@@ -725,13 +723,13 @@ enum cpuinfo_uarch {
 	cpuinfo_uarch_spacemit_x60 = 0x01400100,
 
 	/** Loongson 64bit, 2-issue. */
-	cpuinfo_uarch_LA264 = 0x00D00100,
+	cpuinfo_uarch_la264 = 0x00D00100,
 	/** Loongson 64bit, 3-issue. */
-	cpuinfo_uarch_LA364 = 0x00D00101,
+	cpuinfo_uarch_la364 = 0x00D00101,
 	/** Loongson 64bit, 4-issue. */
-	cpuinfo_uarch_LA464 = 0x00D00102,
+	cpuinfo_uarch_la464 = 0x00D00102,
 	/** Loongson 64bit, 6-issue. */
-	cpuinfo_uarch_LA664 = 0x00D00103,
+	cpuinfo_uarch_la664 = 0x00D00103,
 };
 
 struct cpuinfo_processor {

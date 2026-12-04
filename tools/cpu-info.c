@@ -379,13 +379,13 @@ static const char* uarch_to_string(enum cpuinfo_uarch uarch) {
 			return "Dhyana";
 		case cpuinfo_uarch_taishan_v110:
 			return "TaiShan v110";
-		case cpuinfo_uarch_LA264:
+		case cpuinfo_uarch_la264:
 			return "LA264";
-		case cpuinfo_uarch_LA364:
+		case cpuinfo_uarch_la364:
 			return "LA364";
-		case cpuinfo_uarch_LA464:
+		case cpuinfo_uarch_la464:
 			return "LA464";
-		case cpuinfo_uarch_LA664:
+		case cpuinfo_uarch_la664:
 			return "LA664";
 		default:
 			return NULL;
