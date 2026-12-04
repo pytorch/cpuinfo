@@ -2,8 +2,16 @@
 #include <stdlib.h>
 
 #include <dlfcn.h>
+#include <elf.h>
 #include <errno.h>
-#include <sys/auxv.h>
+
+/* Some C libraries (for example old uClibc-ng) do not have sys/auxv.h */
+#ifndef AT_HWCAP
+#define AT_HWCAP 16
+#endif
+#ifndef AT_HWCAP2
+#define AT_HWCAP2 26
+#endif
 
 #include <cpuinfo.h>
 
