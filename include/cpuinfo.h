@@ -54,6 +54,10 @@
 #endif
 #endif
 
+#if defined(__loongarch64)
+#define CPUINFO_ARCH_LOONGARCH64 1
+#endif
+
 /* Define other architecture-specific macros as 0 */
 
 #ifndef CPUINFO_ARCH_X86
@@ -94,6 +98,10 @@
 
 #ifndef CPUINFO_ARCH_RISCV64
 #define CPUINFO_ARCH_RISCV64 0
+#endif
+
+#ifndef CPUINFO_ARCH_LOONGARCH64
+#define CPUINFO_ARCH_LOONGARCH64 0
 #endif
 
 #if CPUINFO_ARCH_X86 && defined(_MSC_VER)
@@ -229,6 +237,8 @@ enum cpuinfo_vendor {
 	cpuinfo_vendor_thead = 18,
 	/** SpacemiT. Vendor of RISC-V processor microarchitectures. */
 	cpuinfo_vendor_spacemit = 19,
+	/** Loongson. Vendor of LoongArch processor microarchitectures. */
+	cpuinfo_vendor_loongson = 20,
 
 	/* Active vendors of embedded CPUs */
 
@@ -711,6 +721,15 @@ enum cpuinfo_uarch {
 
 	/** SpacemiT X60. */
 	cpuinfo_uarch_spacemit_x60 = 0x01400100,
+
+	/** Loongson 64bit, 2-issue. */
+	cpuinfo_uarch_la264 = 0x00D00100,
+	/** Loongson 64bit, 3-issue. */
+	cpuinfo_uarch_la364 = 0x00D00101,
+	/** Loongson 64bit, 4-issue. */
+	cpuinfo_uarch_la464 = 0x00D00102,
+	/** Loongson 64bit, 6-issue. */
+	cpuinfo_uarch_la664 = 0x00D00103,
 };
 
 struct cpuinfo_processor {
@@ -781,6 +800,9 @@ struct cpuinfo_core {
 #elif CPUINFO_ARCH_ARM || CPUINFO_ARCH_ARM64
 	/** Value of Main ID Register (MIDR) for this core */
 	uint32_t midr;
+#elif CPUINFO_ARCH_LOONGARCH64
+	/** Value of PRocessorID (PRID) for this core */
+	uint32_t prid;
 #endif
 	/** Clock rate (non-Turbo) of the core, in Hz */
 	uint64_t frequency;
@@ -809,6 +831,9 @@ struct cpuinfo_cluster {
 #elif CPUINFO_ARCH_ARM || CPUINFO_ARCH_ARM64
 	/** Value of Main ID Register (MIDR) of the cores in the cluster */
 	uint32_t midr;
+#elif CPUINFO_ARCH_LOONGARCH64
+	/** Value of PRID for this cores in the cluster */
+	uint32_t prid;
 #endif
 	/** Clock rate (non-Turbo) of the cores in the cluster, in Hz */
 	uint64_t frequency;
@@ -842,6 +867,9 @@ struct cpuinfo_uarch_info {
 #elif CPUINFO_ARCH_ARM || CPUINFO_ARCH_ARM64
 	/** Value of Main ID Register (MIDR) for the microarchitecture */
 	uint32_t midr;
+#elif CPUINFO_ARCH_LOONGARCH64
+	/** Value of PRID for the microarchitecture */
+	uint32_t prid;
 #endif
 	/** Number of logical processors with the microarchitecture */
 	uint32_t processor_count;
@@ -2685,6 +2713,42 @@ static inline bool cpuinfo_has_riscv_zicboz(void) {
 static inline bool cpuinfo_has_riscv_zihintntl(void) {
 #if CPUINFO_ARCH_RISCV32 || CPUINFO_ARCH_RISCV64
 	return cpuinfo_isa.zihintntl;
+#else
+	return false;
+#endif
+}
+
+#if CPUINFO_ARCH_LOONGARCH64
+/* This structure is not a part of stable API. Use cpuinfo_has_loongarch_* functions instead. */
+struct cpuinfo_loongarch_isa {
+	bool cpucfg;
+	bool ual;
+	bool lsx;
+	bool lasx;
+};
+
+extern struct cpuinfo_loongarch_isa cpuinfo_isa;
+#endif
+
+static inline bool cpuinfo_has_loongarch_ual(void) {
+#if CPUINFO_ARCH_LOONGARCH64
+	return cpuinfo_isa.ual;
+#else
+	return false;
+#endif
+}
+
+static inline bool cpuinfo_has_loongarch_lsx(void) {
+#if CPUINFO_ARCH_LOONGARCH64
+	return cpuinfo_isa.lsx;
+#else
+	return false;
+#endif
+}
+
+static inline bool cpuinfo_has_loongarch_lasx(void) {
+#if CPUINFO_ARCH_LOONGARCH64
+	return cpuinfo_isa.lasx;
 #else
 	return false;
 #endif

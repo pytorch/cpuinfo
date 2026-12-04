@@ -241,4 +241,11 @@ int main(int argc, char** argv) {
 	printf("\tZicboz (Cache Block Zero): %s\n", cpuinfo_has_riscv_zicboz() ? "yes" : "no");
 	printf("\tZihintntl (Non-Temporal Locality Hints): %s\n", cpuinfo_has_riscv_zihintntl() ? "yes" : "no");
 #endif
+#if CPUINFO_ARCH_LOONGARCH64
+	printf("LoongArch:\n");
+	printf("\tUAL: %s\n", cpuinfo_has_loongarch_ual() ? "yes" : "no");
+	printf("SIMD extensions:\n");
+	printf("\tLSX: %s\n", cpuinfo_has_loongarch_lsx() ? "yes" : "no");
+	printf("\tLASX: %s\n", cpuinfo_has_loongarch_lasx() ? "yes" : "no");
+#endif
 }

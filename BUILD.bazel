@@ -64,6 +64,10 @@ RISCV_SRCS = [
     "src/riscv/uarch.c",
 ]
 
+LOONGARCH_SRCS = [
+    "src/loongarch/uarch.c",
+]
+
 # Platform-specific sources and headers
 LINUX_SRCS = [
     "src/linux/cpulist.c",
@@ -113,6 +117,16 @@ LINUX_RISCV_SRCS = [
     "src/riscv/linux/cache.c",
 ]
 
+LINUX_LOONGARCH_SRCS = [
+    "src/loongarch/linux/init.c",
+    "src/loongarch/linux/cache.c",
+]
+
+LINUX_LOONGARCH64_SRCS = LINUX_LOONGARCH_SRCS + [
+    "src/loongarch/linux/loongarch64-isa.c",
+    "src/loongarch/linux/loongarch64-cpucfg.c",
+]
+
 ANDROID_ARM_SRCS = [
     "src/arm/android/properties.c",
 ]
@@ -155,6 +169,7 @@ cc_library(
         ":linux_ppc64le": COMMON_SRCS + LINUX_SRCS,
         ":linux_riscv32": COMMON_SRCS + RISCV_SRCS + LINUX_SRCS + LINUX_RISCV_SRCS,
         ":linux_riscv64": COMMON_SRCS + RISCV_SRCS + LINUX_SRCS + LINUX_RISCV_SRCS,
+        ":linux_loongarch64": COMMON_SRCS + LOONGARCH_SRCS + LINUX_SRCS + LINUX_LOONGARCH64_SRCS,
         ":linux_s390x": COMMON_SRCS + LINUX_SRCS,
         ":macos_x86_64": COMMON_SRCS + X86_SRCS + MACH_SRCS + MACH_X86_SRCS,
         ":macos_x86_64_legacy": COMMON_SRCS + X86_SRCS + MACH_SRCS + MACH_X86_SRCS,
@@ -223,6 +238,10 @@ cc_library(
         "src/arm/midr.h",
         "src/riscv/api.h",
         "src/riscv/linux/api.h",
+        "src/loongarch/api.h",
+        "src/loongarch/cpucfg.h",
+        "src/loongarch/prid.h",
+        "src/loongarch/linux/api.h",
     ],
 )
 
@@ -327,6 +346,14 @@ config_setting(
     constraint_values = [
         "@platforms//os:linux",
         "@platforms//cpu:riscv64",
+    ],
+)
+
+config_setting(
+    name = "linux_loongarch64",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:loongarch64",
     ],
 )
 
