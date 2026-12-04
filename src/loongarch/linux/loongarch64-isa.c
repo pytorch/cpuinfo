@@ -3,6 +3,12 @@
 
 #include <loongarch/linux/api.h>
 
+/* Linux: arch/loongarch/include/uapi/asm/hwcap.h */
+#define CPUINFO_LOONGARCH_LINUX_FEATURE_CPUCFG UINT32_C(0x00000001)
+#define CPUINFO_LOONGARCH_LINUX_FEATURE_UAL UINT32_C(0x00000004)
+#define CPUINFO_LOONGARCH_LINUX_FEATURE_LSX UINT32_C(0x00000010)
+#define CPUINFO_LOONGARCH_LINUX_FEATURE_LASX UINT32_C(0x00000020)
+
 static inline uint32_t hwcap_from_getauxval() {
 	return (uint32_t)getauxval(AT_HWCAP);
 }

@@ -242,7 +242,7 @@ int main(int argc, char** argv) {
 	printf("\tZihintntl (Non-Temporal Locality Hints): %s\n", cpuinfo_has_riscv_zihintntl() ? "yes" : "no");
 #endif
 #if CPUINFO_ARCH_LOONGARCH64
-	printf("Loongarch:\n");
+	printf("LoongArch:\n");
 	printf("\tUAL: %s\n", cpuinfo_has_loongarch_ual() ? "yes" : "no");
 	printf("SIMD extensions:\n");
 	printf("\tLSX: %s\n", cpuinfo_has_loongarch_lsx() ? "yes" : "no");

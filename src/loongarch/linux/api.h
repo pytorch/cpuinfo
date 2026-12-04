@@ -1,95 +1,96 @@
 #pragma once
 
-#include <stdbool.h>
-#include <stdint.h>
-
 #include <cpuinfo.h>
 #include <cpuinfo/common.h>
-#include <linux/api.h>
-#include <loongarch/api.h>
-#include <loongarch/prid.h>
 
-/* No hard limit in the kernel, maximum length observed on non-rogue kernels is 64 */
-#define CPUINFO_HARDWARE_VALUE_MAX 64
-
-#if CPUINFO_ARCH_LOONGARCH64
-/* Linux: arch/loongarch/include/uapi/asm/hwcap.h */
-#define CPUINFO_LOONGARCH_LINUX_FEATURE_CPUCFG UINT32_C(0x00000001)
-#define CPUINFO_LOONGARCH_LINUX_FEATURE_UAL UINT32_C(0x00000004)
-#define CPUINFO_LOONGARCH_LINUX_FEATURE_LSX UINT32_C(0x00000010)
-#define CPUINFO_LOONGARCH_LINUX_FEATURE_LASX UINT32_C(0x00000020)
-#endif
-
-#define CPUINFO_LOONGARCH_LINUX_VALID_COMPANYID UINT32_C(0x00010000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_SERIESID UINT32_C(0x00020000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_REVISION UINT32_C(0x00040000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_PROCESSOR UINT32_C(0x00200000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_FEATURES UINT32_C(0x00400000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_INFO UINT32_C(0x007F0000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_L1I UINT32_C(0x01000000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_L1D UINT32_C(0x02000000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_L2 UINT32_C(0x04000000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_L3 UINT32_C(0x08000000)
-#define CPUINFO_LOONGARCH_LINUX_VALID_PRID                                                  \
-	(CPUINFO_LOONGARCH_LINUX_VALID_COMPANYID | CPUINFO_LOONGARCH_LINUX_VALID_SERIESID | \
-	 CPUINFO_LOONGARCH_LINUX_VALID_REVISION)
-#define CPUINFO_LOONGARCH_LINUX_VALID_CACHE                                                                         \
-	(CPUINFO_LOONGARCH_LINUX_VALID_L1I | CPUINFO_LOONGARCH_LINUX_VALID_L1D | CPUINFO_LOONGARCH_LINUX_VALID_L2 | \
-	 CPUINFO_LOONGARCH_LINUX_VALID_L3)
-
+/**
+ * Definition of a LoongArch Linux processor. It is composed of the base
+ * processor definition in "include/cpuinfo.h" and flags specific to LoongArch
+ * Linux implementations.
+ */
 struct cpuinfo_loongarch_linux_processor {
-	uint32_t features;
-	uint32_t prid;
-	enum cpuinfo_vendor vendor;
-	enum cpuinfo_uarch uarch;
-	uint32_t uarch_index;
+	/* Public ABI cpuinfo structures. */
+	struct cpuinfo_processor processor;
+	struct cpuinfo_core core;
+	struct cpuinfo_cluster cluster;
+	struct cpuinfo_package package;
+
 	/**
-	 * ID of the physical package which includes this logical processor.
-	 * The value is parsed from /sys/devices/system/cpu/cpu<N>/topology/physical_package_id
+	 * Linux-specific flags for the logical processor:
+	 * - Bit field that can be masked with CPUINFO_LINUX_FLAG_*.
 	 */
-	uint32_t package_id;
+	uint32_t flags;
+
 	/**
-	 * Minimum processor ID on the package which includes this logical processor.
-	 * This value can serve as an ID for the cluster of logical processors: it is the
-	 * same for all logical processors on the same package.
+	 * Minimum processor ID on the cluster which includes this logical
+	 * processor. This value can serve as an ID for the cluster of logical
+	 * processors: it is the same for all logical processors on the same
+	 * cluster.
+	 */
+	uint32_t cluster_leader_id;
+
+	/**
+	 * Minimum processor ID on the core which includes this logical
+	 * processor. This value can serve as an ID for the core of logical
+	 * processors: it is the same for all logical processors on the same
+	 * core.
+	 */
+	uint32_t core_leader_id;
+
+	/**
+	 * Minimum processor ID on the package which includes this logical
+	 * processor. This value can serve as an ID for the package of logical
+	 * processors: it is the same for all logical processors on the same
+	 * package.
 	 */
 	uint32_t package_leader_id;
-	/**
-	 * Number of logical processors in the package.
-	 */
-	uint32_t package_processor_count;
-
-	/** Linux processor ID */
-	uint32_t system_processor_id;
-	/** CoreID */
-	uint32_t core_id;
-	/** SmtID */
-	uint32_t smt_id;
-
-	/** Cache info */
-	struct cpuinfo_cache l1i;
-	struct cpuinfo_cache l1d;
-	struct cpuinfo_cache l2;
-	struct cpuinfo_cache l3;
-
-	/** Hardware name */
-	char hardware_name[CPUINFO_HARDWARE_VALUE_MAX];
-
-	uint32_t flags;
 };
 
-CPUINFO_INTERNAL bool cpuinfo_loongarch_linux_parse_proc_cpuinfo(
-	uint32_t max_processors_count,
-	struct cpuinfo_loongarch_linux_processor processors[restrict static max_processors_count]);
-
 #if CPUINFO_ARCH_LOONGARCH64
+/**
+ * Reads AT_HWCAP from `getauxval` and populates the cpuinfo_loongarch_isa
+ * structure.
+ */
 CPUINFO_INTERNAL void cpuinfo_loongarch64_linux_decode_isa_from_hwcap(
 	struct cpuinfo_loongarch_isa isa[restrict static 1]);
+
+/**
+ * Reads PRID via `cpucfg` and determines the processor vendor and
+ * micro-architecture.
+ */
+CPUINFO_INTERNAL void cpuinfo_loongarch64_linux_decode_vendor_uarch_from_cpucfg(
+	const struct cpuinfo_loongarch_isa isa[restrict static 1],
+	enum cpuinfo_vendor vendor[restrict static 1],
+	enum cpuinfo_uarch uarch[restrict static 1]);
 #endif
 
-CPUINFO_INTERNAL bool cpuinfo_loongarch_linux_parse_cpu_cache(
-	uint32_t max_processors_count,
-	struct cpuinfo_loongarch_linux_processor processors[restrict static max_processors_count]);
+/**
+ * Reads sysfs cache topology for a given CPU and populates cache structures.
+ * Returns true if any cache information was found.
+ */
+CPUINFO_INTERNAL bool cpuinfo_loongarch_linux_parse_cache_from_sysfs(
+	uint32_t cpu_id,
+	struct cpuinfo_cache l1i[restrict static 1],
+	struct cpuinfo_cache l1d[restrict static 1],
+	struct cpuinfo_cache l2[restrict static 1],
+	struct cpuinfo_cache l3[restrict static 1]);
 
+/**
+ * Information about cache sharing topology for a given cache level.
+ */
+struct cpuinfo_loongarch_cache_sharing_info {
+	uint32_t min_cpu;
+	uint32_t cpu_count;
+};
+
+/**
+ * Gets cache sharing information for the cache at the given level.
+ * Returns true if the cache level exists for the given CPU.
+ */
+CPUINFO_INTERNAL bool cpuinfo_loongarch_linux_get_cache_sharing(
+	uint32_t cpu_id,
+	uint32_t cache_level,
+	struct cpuinfo_loongarch_cache_sharing_info sharing[restrict static 1]);
+
+/* Used to determine which uarch is associated with the current thread. */
 extern CPUINFO_INTERNAL const uint32_t* cpuinfo_linux_cpu_to_uarch_index_map;
-extern CPUINFO_INTERNAL uint32_t cpuinfo_linux_cpu_to_uarch_index_map_entries;

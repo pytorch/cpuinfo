@@ -233,9 +233,9 @@ IF(CPUINFO_SUPPORTED_PLATFORM)
     IF(CMAKE_SYSTEM_NAME STREQUAL "Linux")
       LIST(APPEND CPUINFO_SRCS
         src/loongarch/linux/init.c
-        src/loongarch/linux/cpuinfo.c
-        src/loongarch/linux/cache.c
-        src/loongarch/linux/loongarch64-isa.c)
+        src/loongarch/linux/loongarch64-isa.c
+        src/loongarch/linux/loongarch64-cpucfg.c
+        src/loongarch/linux/cache.c)
     ENDIF()
   ENDIF()
 
