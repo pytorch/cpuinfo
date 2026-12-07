@@ -703,6 +703,10 @@ enum cpuinfo_uarch {
 
 	/** SiFive 7-series (U74, U54, S7, S51). */
 	cpuinfo_uarch_sifive_7_series = 0x01100100,
+	/** SiFive X280. */
+	cpuinfo_uarch_sifive_x280 = 0x01100101,
+	/** SiFive X390. */
+	cpuinfo_uarch_sifive_x390 = 0x01100102,
 
 	/** T-Head C9xx series (C906, C910, C920). */
 	cpuinfo_uarch_thead_c9xx = 0x01200100,
