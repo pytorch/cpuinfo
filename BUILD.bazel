@@ -69,6 +69,7 @@ LINUX_SRCS = [
     "src/linux/cpulist.c",
     "src/linux/multiline.c",
     "src/linux/processors.c",
+    "src/linux/sme.c",
     "src/linux/smallfile.c",
 ]
 
