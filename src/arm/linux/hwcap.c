@@ -1,7 +1,9 @@
 #include <limits.h>
 #include <string.h>
 
+#if defined(__ANDROID__)
 #include <dlfcn.h>
+#endif
 #include <elf.h>
 #include <errno.h>
 #include <fcntl.h>
