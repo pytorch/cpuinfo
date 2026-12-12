@@ -401,7 +401,8 @@ struct siblings_context {
 	void* callback_context;
 };
 
-static bool siblings_parser(uint32_t sibling_list_start, uint32_t sibling_list_end, struct siblings_context* context) {
+static bool siblings_parser(uint32_t sibling_list_start, uint32_t sibling_list_end, void* context_ptr) {
+	struct siblings_context* context = (struct siblings_context*)context_ptr;
 	const char* group_name = context->group_name;
 	const uint32_t max_processors_count = context->max_processors_count;
 	const uint32_t processor = context->processor;
@@ -439,8 +440,7 @@ bool cpuinfo_linux_detect_core_cpus(
 		.callback = callback,
 		.callback_context = context,
 	};
-	if (cpuinfo_linux_parse_cpulist(
-		    core_cpus_filename, (cpuinfo_cpulist_callback)siblings_parser, &siblings_context)) {
+	if (cpuinfo_linux_parse_cpulist(core_cpus_filename, siblings_parser, &siblings_context)) {
 		return true;
 	} else {
 		cpuinfo_log_info(
@@ -471,8 +471,7 @@ bool cpuinfo_linux_detect_core_siblings(
 		.callback = callback,
 		.callback_context = context,
 	};
-	if (cpuinfo_linux_parse_cpulist(
-		    core_siblings_filename, (cpuinfo_cpulist_callback)siblings_parser, &siblings_context)) {
+	if (cpuinfo_linux_parse_cpulist(core_siblings_filename, siblings_parser, &siblings_context)) {
 		return true;
 	} else {
 		cpuinfo_log_info(
@@ -503,8 +502,7 @@ bool cpuinfo_linux_detect_thread_siblings(
 		.callback = callback,
 		.callback_context = context,
 	};
-	if (cpuinfo_linux_parse_cpulist(
-		    thread_siblings_filename, (cpuinfo_cpulist_callback)siblings_parser, &siblings_context)) {
+	if (cpuinfo_linux_parse_cpulist(thread_siblings_filename, siblings_parser, &siblings_context)) {
 		return true;
 	} else {
 		cpuinfo_log_info(
@@ -535,8 +533,7 @@ bool cpuinfo_linux_detect_cluster_cpus(
 		.callback = callback,
 		.callback_context = context,
 	};
-	if (cpuinfo_linux_parse_cpulist(
-		    cluster_cpus_filename, (cpuinfo_cpulist_callback)siblings_parser, &siblings_context)) {
+	if (cpuinfo_linux_parse_cpulist(cluster_cpus_filename, siblings_parser, &siblings_context)) {
 		return true;
 	} else {
 		cpuinfo_log_info(
@@ -567,8 +564,7 @@ bool cpuinfo_linux_detect_package_cpus(
 		.callback = callback,
 		.callback_context = context,
 	};
-	if (cpuinfo_linux_parse_cpulist(
-		    package_cpus_filename, (cpuinfo_cpulist_callback)siblings_parser, &siblings_context)) {
+	if (cpuinfo_linux_parse_cpulist(package_cpus_filename, siblings_parser, &siblings_context)) {
 		return true;
 	} else {
 		cpuinfo_log_info(
