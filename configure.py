@@ -71,6 +71,7 @@ def main(args):
                 "linux/smallfile.c",
                 "linux/multiline.c",
                 "linux/processors.c",
+                "linux/sme.c",
             ]
             if options.mock:
                 sources += ["linux/mockfile.c"]

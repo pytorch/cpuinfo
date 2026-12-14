@@ -2258,6 +2258,15 @@ static inline uint32_t cpuinfo_get_max_arm_sme_length(void) {
 #endif
 }
 
+/**
+ * Returns the best-effort number of Streaming Mode Compute Units (SMCUs).
+ *
+ * A value of 0 means that the count is unavailable, not necessarily that the
+ * processor has no SMCUs. SME feature availability must be queried separately
+ * with cpuinfo_has_arm_sme().
+ */
+uint32_t CPUINFO_ABI cpuinfo_get_arm_sme_compute_units_count(void);
+
 static inline bool cpuinfo_has_arm_sme(void) {
 #if CPUINFO_ARCH_ARM64
 	return cpuinfo_isa.sme;
