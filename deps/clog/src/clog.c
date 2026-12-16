@@ -5,6 +5,7 @@
 #ifdef _WIN32
 	#include <windows.h>
 #else
+	#include <errno.h>
 	#include <unistd.h>
 #endif
 #ifdef __ANDROID__
@@ -23,6 +24,28 @@
 #endif
 
 #include <clog.h>
+
+#if !(defined(__ANDROID__) && !CLOG_LOG_TO_STDIO) && !defined(_WIN32) && !defined(__hexagon__)
+static void clog_write_all(int fd, const char* bytes, size_t size) {
+	while (size != 0) {
+		ssize_t count = write(fd, bytes, size);
+		if (count < 0) {
+			if (errno == EINTR) {
+				continue;
+			}
+			break;
+		}
+		if (count == 0) {
+			break;
+		}
+		if ((size_t)count >= size) {
+			break;
+		}
+		bytes += count;
+		size -= (size_t)count;
+	}
+}
+#endif
 
 
 /* Messages up to this size are formatted entirely on-stack, and don't allocate heap memory */
@@ -114,7 +137,7 @@ void clog_vlog_fatal(const char* module, const char* format, va_list args) {
 		#elif defined(__hexagon__)
 			qurt_printf("%s", out_buffer);
 		#else
-			write(STDERR_FILENO, out_buffer, prefix_chars + format_chars + CLOG_SUFFIX_LENGTH);
+			clog_write_all(STDERR_FILENO, out_buffer, (size_t)(prefix_chars + format_chars + CLOG_SUFFIX_LENGTH));
 		#endif
 
 cleanup:
@@ -192,7 +215,7 @@ void clog_vlog_error(const char* module, const char* format, va_list args) {
 		#elif defined(__hexagon__)
 			qurt_printf("%s", out_buffer);
 		#else
-			write(STDERR_FILENO, out_buffer, prefix_chars + format_chars + CLOG_SUFFIX_LENGTH);
+			clog_write_all(STDERR_FILENO, out_buffer, (size_t)(prefix_chars + format_chars + CLOG_SUFFIX_LENGTH));
 		#endif
 
 cleanup:
@@ -270,7 +293,7 @@ void clog_vlog_warning(const char* module, const char* format, va_list args) {
 		#elif defined(__hexagon__)
 			qurt_printf("%s", out_buffer);
 		#else
-			write(STDERR_FILENO, out_buffer, prefix_chars + format_chars + CLOG_SUFFIX_LENGTH);
+			clog_write_all(STDERR_FILENO, out_buffer, (size_t)(prefix_chars + format_chars + CLOG_SUFFIX_LENGTH));
 		#endif
 
 cleanup:
@@ -348,7 +371,7 @@ void clog_vlog_info(const char* module, const char* format, va_list args) {
 		#elif defined(__hexagon__)
 			qurt_printf("%s", out_buffer);
 		#else
-			write(STDOUT_FILENO, out_buffer, prefix_chars + format_chars + CLOG_SUFFIX_LENGTH);
+			clog_write_all(STDOUT_FILENO, out_buffer, (size_t)(prefix_chars + format_chars + CLOG_SUFFIX_LENGTH));
 		#endif
 
 cleanup:
@@ -426,7 +449,7 @@ void clog_vlog_debug(const char* module, const char* format, va_list args) {
 		#elif defined(__hexagon__)
 			qurt_printf("%s", out_buffer);
 		#else
-			write(STDOUT_FILENO, out_buffer, prefix_chars + format_chars + CLOG_SUFFIX_LENGTH);
+			clog_write_all(STDOUT_FILENO, out_buffer, (size_t)(prefix_chars + format_chars + CLOG_SUFFIX_LENGTH));
 		#endif
 
 cleanup:
