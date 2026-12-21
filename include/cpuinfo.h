@@ -372,8 +372,10 @@ enum cpuinfo_uarch {
 	cpuinfo_uarch_lion_cove = 0x00100212,
 	/** Intel Cougar Cove microarchitecture (Panther Lake, Wildcat Lake). */
 	cpuinfo_uarch_cougar_cove = 0x00100213,
-	/** Intel Panther Cove microarchitecture (Diamond Rapids). */
+	/** Intel Panther Cove microarchitecture (Diamond Rapids, Coral Rapids). */
 	cpuinfo_uarch_panther_cove = 0x00100214,
+	/** Intel Griffin Cove microarchitecture (Razor Lake). */
+	cpuinfo_uarch_griffin_cove = 0x00100215,
 
 	/** Pentium 4 with Willamette, Northwood, or Foster cores. */
 	cpuinfo_uarch_willamette = 0x00100300,
@@ -404,6 +406,8 @@ enum cpuinfo_uarch {
 	cpuinfo_uarch_skymont = 0x0010040A,
 	/** Intel Arctic Wolf microarchitecture (Nova Lake). */
 	cpuinfo_uarch_arctic_wolf = 0x0010040B,
+	/** Intel Golden Eagle microarchitecture (Razor Lake). */
+	cpuinfo_uarch_golden_eagle = 0x0010040C,
 
 	/** Intel Knights Ferry HPC boards. */
 	cpuinfo_uarch_knights_ferry = 0x00100500,

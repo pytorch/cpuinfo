@@ -319,11 +319,18 @@ enum cpuinfo_uarch cpuinfo_x86_decode_uarch(
 						case 0x03: // Nova Lake-L
 							return core_type == 0x20 ? cpuinfo_uarch_arctic_wolf
 										 : cpuinfo_uarch_coyote_cove;
+						case 0x06: // Razor Lake
+						case 0x07: // Razor Lake-L
+						case 0x09: // Razor Lake-U
+						case 0x0A: // Razor Lake-S
+							return core_type == 0x20 ? cpuinfo_uarch_golden_eagle
+										 : cpuinfo_uarch_griffin_cove;
 					}
 					break;
 				case 0x13:
 					switch (model_info->model) {
 						case 0x01: // Diamond Rapids
+						case 0x08: // Coral Rapids
 							return cpuinfo_uarch_panther_cove;
 					}
 					break;
