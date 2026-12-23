@@ -41,6 +41,8 @@ static const char* vendor_to_string(enum cpuinfo_vendor vendor) {
 			return "Broadcom";
 		case cpuinfo_vendor_apm:
 			return "Applied Micro";
+		case cpuinfo_vendor_ampere:
+			return "Ampere";
 		default:
 			return NULL;
 	}
@@ -271,6 +273,10 @@ static const char* uarch_to_string(enum cpuinfo_uarch uarch) {
 			return "Neoverse V2";
 		case cpuinfo_uarch_neoverse_v3:
 			return "Neoverse V3";
+		case cpuinfo_uarch_neoverse_n4:
+			return "Neoverse N4";
+		case cpuinfo_uarch_neoverse_n3:
+			return "Neoverse N3";
 		case cpuinfo_uarch_scorpion:
 			return "Scorpion";
 		case cpuinfo_uarch_krait:
@@ -377,6 +383,8 @@ static const char* uarch_to_string(enum cpuinfo_uarch uarch) {
 			return "Dhyana";
 		case cpuinfo_uarch_taishan_v110:
 			return "TaiShan v110";
+		case cpuinfo_uarch_ampere_one:
+			return "AmpereOne";
 		default:
 			return NULL;
 	}
