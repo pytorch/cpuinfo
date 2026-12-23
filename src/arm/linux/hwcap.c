@@ -16,9 +16,22 @@
 #include <cpuinfo.h>
 #include <cpuinfo/log.h>
 
-#if CPUINFO_ARCH_ARM64 ||                                                     \
-	CPUINFO_ARCH_ARM && defined(__GLIBC__) && defined(__GLIBC_MINOR__) && \
-		(__GLIBC__ > 2 || __GLIBC__ == 2 && __GLIBC_MINOR__ >= 16)
+/* getauxval: glibc since 2.16, and other libcs (musl) that ship <sys/auxv.h>.
+ * musl defines no macro to identify itself. */
+#if defined(__ANDROID__)
+#define CPUINFO_HAVE_GETAUXVAL 0
+#elif defined(__GLIBC__) && defined(__GLIBC_MINOR__)
+#define CPUINFO_HAVE_GETAUXVAL (__GLIBC__ > 2 || __GLIBC__ == 2 && __GLIBC_MINOR__ >= 16)
+#elif defined(__has_include)
+#if __has_include(<sys/auxv.h>)
+#define CPUINFO_HAVE_GETAUXVAL 1
+#endif
+#endif
+#ifndef CPUINFO_HAVE_GETAUXVAL
+#define CPUINFO_HAVE_GETAUXVAL 0
+#endif
+
+#if CPUINFO_ARCH_ARM64 || CPUINFO_HAVE_GETAUXVAL
 #include <sys/auxv.h>
 #else
 #define AT_HWCAP 16
@@ -72,8 +85,7 @@ cleanup:
 		libc = NULL;
 	}
 	return getauxval != NULL;
-#elif defined(__GLIBC__) && defined(__GLIBC_MINOR__) && (__GLIBC__ > 2 || __GLIBC__ == 2 && __GLIBC_MINOR__ >= 16)
-	/* GNU/Linux: getauxval is supported since glibc-2.16 */
+#elif CPUINFO_HAVE_GETAUXVAL
 	*hwcap = (uint64_t)getauxval(AT_HWCAP);
 	*hwcap2 = (uint64_t)getauxval(AT_HWCAP2);
 	return true;
