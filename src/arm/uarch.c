@@ -159,11 +159,17 @@ void cpuinfo_arm_decode_vendor_uarch(
 				case 0xD8C: /* Lumex-C1-Ultra */
 					*uarch = cpuinfo_uarch_lumex_c1_ultra;
 					break;
+				case 0xD8E: /* Neoverse N3 */
+					*uarch = cpuinfo_uarch_neoverse_n3;
+					break;
 				case 0xD8F: /* Cortex-A320 */
 					*uarch = cpuinfo_uarch_cortex_a320;
 					break;
 				case 0xD90: /* Lumex-C1-Premium */
 					*uarch = cpuinfo_uarch_lumex_c1_premium;
+					break;
+				case 0xD94: /* Neoverse N4 */
+					*uarch = cpuinfo_uarch_neoverse_n4;
 					break;
 				case 0xD96: /* Arm C2-Ultra (TRM 109736, LLVM Host.cpp) */
 					*uarch = cpuinfo_uarch_lumex_c2_ultra;
@@ -512,6 +518,20 @@ void cpuinfo_arm_decode_vendor_uarch(
 			}
 			break;
 #endif /* CPUINFO_ARCH_ARM */
+		case 0xC0:
+			*vendor = cpuinfo_vendor_ampere;
+			switch (midr_get_part(midr)) {
+				case 0xAC3: /* AmpereOne (ampere1) */
+				case 0xAC4: /* AmpereOne M (ampere1a) */
+				case 0xAC5: /* AmpereOne B (ampere1b) */
+				case 0xAC7: /* AmpereOne C (ampere1c) */
+					*uarch = cpuinfo_uarch_ampere_one;
+					break;
+				default:
+					cpuinfo_log_warning(
+						"unknown Ampere CPU part 0x%03" PRIx32 " ignored", midr_get_part(midr));
+			}
+			break;
 		default:
 			cpuinfo_log_warning(
 				"unknown CPU implementer '%c' (0x%02" PRIx32 ") with CPU part 0x%03" PRIx32 " ignored",

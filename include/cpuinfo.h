@@ -229,6 +229,8 @@ enum cpuinfo_vendor {
 	cpuinfo_vendor_thead = 18,
 	/** SpacemiT. Vendor of RISC-V processor microarchitectures. */
 	cpuinfo_vendor_spacemit = 19,
+	/** Ampere Computing LLC. Vendor of ARM64 processor microarchitectures. */
+	cpuinfo_vendor_ampere = 20,
 
 	/* Active vendors of embedded CPUs */
 
@@ -532,6 +534,10 @@ enum cpuinfo_uarch {
 	cpuinfo_uarch_neoverse_v2 = 0x00300404,
 	/** ARM Neoverse V3 and V3AE. */
 	cpuinfo_uarch_neoverse_v3 = 0x00300405,
+	/** ARM Neoverse N4. */
+	cpuinfo_uarch_neoverse_n4 = 0x00300406,
+	/** ARM Neoverse N3. */
+	cpuinfo_uarch_neoverse_n3 = 0x00300407,
 
 	/** ARM Cortex-X1. */
 	cpuinfo_uarch_cortex_x1 = 0x00300501,
@@ -711,6 +717,9 @@ enum cpuinfo_uarch {
 
 	/** SpacemiT X60. */
 	cpuinfo_uarch_spacemit_x60 = 0x01400100,
+
+	/** AmpereOne server processors. */
+	cpuinfo_uarch_ampere_one = 0x01500100,
 };
 
 struct cpuinfo_processor {
