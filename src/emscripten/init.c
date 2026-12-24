@@ -65,12 +65,12 @@ void cpuinfo_emscripten_init(void) {
 			processor_count);
 		goto cleanup;
 	}
-	cores = calloc(processor_count, sizeof(struct cpuinfo_core));
+	cores = calloc(core_count, sizeof(struct cpuinfo_core));
 	if (cores == NULL) {
 		cpuinfo_log_error(
 			"failed to allocate %zu bytes for descriptions of %" PRIu32 " cores",
-			processor_count * sizeof(struct cpuinfo_core),
-			processor_count);
+			core_count * sizeof(struct cpuinfo_core),
+			core_count);
 		goto cleanup;
 	}
 	clusters = calloc(cluster_count, sizeof(struct cpuinfo_cluster));
@@ -251,8 +251,8 @@ void cpuinfo_emscripten_init(void) {
 	cpuinfo_clusters = clusters;
 	cpuinfo_packages = &static_package;
 
-	cpuinfo_cache_count[cpuinfo_cache_level_1i] = processor_count;
-	cpuinfo_cache_count[cpuinfo_cache_level_1d] = processor_count;
+	cpuinfo_cache_count[cpuinfo_cache_level_1i] = core_count;
+	cpuinfo_cache_count[cpuinfo_cache_level_1d] = core_count;
 	cpuinfo_cache_count[cpuinfo_cache_level_2] = l2_count;
 	if (is_x86) {
 		cpuinfo_cache_count[cpuinfo_cache_level_3] = 1;
@@ -265,7 +265,7 @@ void cpuinfo_emscripten_init(void) {
 	};
 
 	cpuinfo_processors_count = processor_count;
-	cpuinfo_cores_count = processor_count;
+	cpuinfo_cores_count = core_count;
 	cpuinfo_clusters_count = cluster_count;
 	cpuinfo_packages_count = 1;
 
