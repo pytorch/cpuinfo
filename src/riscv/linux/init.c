@@ -14,12 +14,23 @@ static inline bool bitmask_all(uint32_t flags, uint32_t mask) {
 }
 
 static int compare_riscv_linux_processors(const void* a, const void* b) {
+	const struct cpuinfo_riscv_linux_processor* processor_a = (const struct cpuinfo_riscv_linux_processor*)a;
+	const struct cpuinfo_riscv_linux_processor* processor_b = (const struct cpuinfo_riscv_linux_processor*)b;
+
+	/* Compare based on micro-architecture, so that uarchs can be counted. */
+	if (processor_a->core.uarch != processor_b->core.uarch) {
+		return processor_a->core.uarch > processor_b->core.uarch ? 1 : -1;
+	}
 	/**
-	 * For our purposes, it is only relevant that the list is sorted by
-	 * micro-architecture, so the nature of ordering is irrelevant.
+	 * qsort() is not stable, so order processors of the same
+	 * micro-architecture by Linux ID. Without this, equal entries are
+	 * permuted and a core, cluster or package leader can end up behind the
+	 * other members of its group.
 	 */
-	return ((const struct cpuinfo_riscv_linux_processor*)a)->core.uarch -
-		((const struct cpuinfo_riscv_linux_processor*)b)->core.uarch;
+	if (processor_a->processor.linux_id != processor_b->processor.linux_id) {
+		return processor_a->processor.linux_id > processor_b->processor.linux_id ? 1 : -1;
+	}
+	return 0;
 }
 
 /**
@@ -462,13 +473,19 @@ void cpuinfo_riscv_linux_init(void) {
 		uint32_t linux_id = riscv_linux_processors[processor].processor.linux_id;
 
 		valid_processors_count++;
-		if (riscv_linux_processors[processor].core_leader_id == linux_id) {
+		/**
+		 * The sort above orders by micro-architecture, which can leave a
+		 * group's leader behind the other members of its group. The first
+		 * valid entry is promoted to leader so that it always has a core,
+		 * cluster and package entry of its own.
+		 */
+		if (riscv_linux_processors[processor].core_leader_id == linux_id || valid_cores_count == 0) {
 			valid_cores_count++;
 		}
-		if (riscv_linux_processors[processor].cluster_leader_id == linux_id) {
+		if (riscv_linux_processors[processor].cluster_leader_id == linux_id || valid_clusters_count == 0) {
 			valid_clusters_count++;
 		}
-		if (riscv_linux_processors[processor].package_leader_id == linux_id) {
+		if (riscv_linux_processors[processor].package_leader_id == linux_id || valid_packages_count == 0) {
 			valid_packages_count++;
 		}
 		/**
@@ -694,7 +711,7 @@ void cpuinfo_riscv_linux_init(void) {
 		uarchs[valid_uarchs_index - 1].processor_count++;
 
 		/* Copy cpuinfo_core information, if this is the leader. */
-		if (riscv_linux_processors[processor].core_leader_id == linux_id) {
+		if (riscv_linux_processors[processor].core_leader_id == linux_id || valid_cores_index == 0) {
 			memcpy(&cores[valid_cores_index++],
 			       &riscv_linux_processors[processor].core,
 			       sizeof(struct cpuinfo_core));
@@ -703,14 +720,14 @@ void cpuinfo_riscv_linux_init(void) {
 		}
 
 		/* Copy cpuinfo_cluster information, if this is the leader. */
-		if (riscv_linux_processors[processor].cluster_leader_id == linux_id) {
+		if (riscv_linux_processors[processor].cluster_leader_id == linux_id || valid_clusters_index == 0) {
 			memcpy(&clusters[valid_clusters_index++],
 			       &riscv_linux_processors[processor].cluster,
 			       sizeof(struct cpuinfo_cluster));
 		}
 
 		/* Copy cpuinfo_package information, if this is the leader. */
-		if (riscv_linux_processors[processor].package_leader_id == linux_id) {
+		if (riscv_linux_processors[processor].package_leader_id == linux_id || valid_packages_index == 0) {
 			memcpy(&packages[valid_packages_index++],
 			       &riscv_linux_processors[processor].package,
 			       sizeof(struct cpuinfo_package));
