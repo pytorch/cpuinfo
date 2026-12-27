@@ -95,7 +95,9 @@ void cpuinfo_x86_detect_topology(
 	 * - Intel: ecx[bit 21] in basic info (reserved bit on AMD CPUs).
 	 */
 	const bool x2apic = !!(leaf1.ecx & UINT32_C(0x00200000));
-	if (x2apic && (max_base_index >= UINT32_C(0xB))) {
+	/* Firmware can hide x2APIC on AMD while leaf 0xB stays valid: EBX is non-zero if the leaf is implemented. */
+	const bool leaf_b = max_base_index >= UINT32_C(0xB) && (x2apic || cpuidex(UINT32_C(0xB), 0).ebx != 0);
+	if (leaf_b) {
 		uint32_t level = 0;
 		uint32_t type;
 		uint32_t total_shift = 0;
