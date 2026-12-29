@@ -96,6 +96,8 @@ static const char* uarch_to_string(enum cpuinfo_uarch uarch) {
 			return "Cougar Cove";
 		case cpuinfo_uarch_panther_cove:
 			return "Panther Cove";
+		case cpuinfo_uarch_griffin_cove:
+			return "Griffin Cove";
 
 		case cpuinfo_uarch_willamette:
 			return "Willamette";
@@ -125,6 +127,8 @@ static const char* uarch_to_string(enum cpuinfo_uarch uarch) {
 			return "Skymont";
 		case cpuinfo_uarch_arctic_wolf:
 			return "Arctic Wolf";
+		case cpuinfo_uarch_golden_eagle:
+			return "Golden Eagle";
 		case cpuinfo_uarch_knights_ferry:
 			return "Knights Ferry";
 		case cpuinfo_uarch_knights_corner:
