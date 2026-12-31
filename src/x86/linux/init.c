@@ -205,6 +205,18 @@ void cpuinfo_x86_linux_init(void) {
 		valid_processor_mask |= CPUINFO_LINUX_FLAG_POSSIBLE;
 	}
 
+	/*
+	 * The count is derived from kernel_max in sysfs, so a bogus value (e.g.
+	 * "4294967295") wraps max_processors_count to 0, and the possible and
+	 * present counts are clamped to 0 along with it. The /proc/cpuinfo
+	 * fallback below writes x86_linux_processors[0] unconditionally, so stop
+	 * here rather than allocating an empty array.
+	 */
+	if (x86_linux_processors_count == 0) {
+		cpuinfo_log_error("failed to discover any processors");
+		return;
+	}
+
 	x86_linux_processors = calloc(x86_linux_processors_count, sizeof(struct cpuinfo_x86_linux_processor));
 	if (x86_linux_processors == NULL) {
 		cpuinfo_log_error(

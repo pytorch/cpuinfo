@@ -401,6 +401,13 @@ IF(CPUINFO_SUPPORTED_PLATFORM AND CPUINFO_BUILD_MOCK_TESTS)
     TARGET_COMPILE_DEFINITIONS(cpuinfo_mock PRIVATE _GNU_SOURCE=1)
   ENDIF()
 
+  IF(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CPUINFO_TARGET_PROCESSOR MATCHES "^(i[3-6]86|AMD64|x86(_64)?)$")
+    ADD_EXECUTABLE(x86-linux-no-processors-test test/mock/x86-linux-no-processors.cc)
+    CPUINFO_TARGET_ENABLE_CXX11(x86-linux-no-processors-test)
+    TARGET_LINK_LIBRARIES(x86-linux-no-processors-test PRIVATE cpuinfo_mock gtest)
+    ADD_TEST(NAME x86-linux-no-processors-test COMMAND x86-linux-no-processors-test)
+  ENDIF()
+
   IF(CMAKE_SYSTEM_NAME STREQUAL "Android" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(armv5te|armv7-a)$")
     ADD_EXECUTABLE(atm7029b-tablet-test test/mock/atm7029b-tablet.cc)
     TARGET_INCLUDE_DIRECTORIES(atm7029b-tablet-test BEFORE PRIVATE test/mock)
